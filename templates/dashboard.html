@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · MedTracker{% endblock %}
+
+{% macro form_icon(form) -%}
+  {%- if form == 'Tablet' -%}fa-tablets
+  {%- elif form == 'Capsule' -%}fa-capsules
+  {%- elif form == 'Syrup' -%}fa-bottle-droplet
+  {%- elif form == 'Injection' -%}fa-syringe
+  {%- elif form == 'Drops' -%}fa-eye-dropper
+  {%- elif form == 'Ointment' -%}fa-pump-soap
+  {%- else -%}fa-pills
+  {%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Hi, {{ member.name }} 👋</h1>
+    <p class="text-slate-500 text-sm">{{ today.strftime('%A, %B %d, %Y') }}</p>
+  </div>
+  <a href="{{ url_for('medicines.new') }}" class="btn btn-primary self-start">
+    <i class="fa-solid fa-plus"></i> Add Medicine
+  </a>
+</div>
+
+{% if low_stock_medicines %}
+<div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex items-start gap-3">
+  <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5"></i>
+  <div class="flex-1">
+    <p class="font-semibold text-red-700 text-sm">Refill needed</p>
+    <p class="text-red-600 text-sm">
+      {{ low_stock_medicines | map(attribute='name') | join(', ') }} running low on stock.
+    </p>
+  </div>
+  <a href="{{ url_for('refills.index') }}" class="btn btn-danger text-xs">View Refills</a>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">Today's Adherence</p>
+    <p class="text-3xl font-bold text-brand-700">{{ adherence_pct }}%</p>
+  </div>
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">Doses Taken</p>
+    <p class="text-3xl font-bold text-mint-600">{{ taken_count }}<span class="text-base text-slate-400">/{{ total_doses }}</span></p>
+  </div>
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">Active Medicines</p>
+    <p class="text-3xl font-bold text-slate-700">{{ member.medicines | selectattr('is_active') | list | length }}</p>
+  </div>
+</div>
+
+<div class="card p-5">
+  <h2 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+    <i class="fa-solid fa-list-check text-brand-500"></i> Today's Medicines
+  </h2>
+
+  {% if not dose_rows %}
+  <p class="text-slate-500 text-sm py-6 text-center">No medicines scheduled for today.</p>
+  {% else %}
+  <div class="space-y-3">
+    {% for row in dose_rows %}
+    {% set log = row.log %}
+    {% set med = row.medicine %}
+    <div class="flex items-center gap-4 rounded-xl border px-4 py-3
+      {% if row.is_upcoming %} border-amber-300 bg-amber-50
+      {% elif log.status == 'taken' %} border-mint-100 bg-mint-50
+      {% elif log.status == 'missed' %} border-red-200 bg-red-50
+      {% elif log.status == 'skipped' %} border-slate-200 bg-slate-50
+      {% else %} border-slate-100 bg-white {% endif %}">
+
+      <span class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-brand-500 shrink-0">
+        <i class="fa-solid {{ form_icon(med.form) }}"></i>
+      </span>
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <p class="font-semibold text-slate-800">{{ med.name }}</p>
+          <span class="text-xs text-slate-500">{{ med.dosage }}</span>
+          {% if row.is_upcoming %}<span class="badge badge-yellow"><i class="fa-solid fa-clock"></i> Due soon</span>{% endif %}
+          {% if row.is_snoozed %}<span class="badge badge-blue"><i class="fa-solid fa-bell-slash"></i> Snoozed</span>{% endif %}
+        </div>
+        <p class="text-xs text-slate-500">{{ log.scheduled_time }} &middot; {{ med.form }}</p>
+      </div>
+
+      <div class="shrink-0">
+        {% if log.status == 'pending' %}
+        <div class="flex items-center gap-2">
+          <form method="POST" action="{{ url_for('dashboard.mark_taken', log_id=log.id) }}">
+            <button class="btn btn-success text-xs"><i class="fa-solid fa-check"></i> Taken</button>
+          </form>
+          <form method="POST" action="{{ url_for('dashboard.mark_skipped', log_id=log.id) }}">
+            <button class="btn btn-outline text-xs"><i class="fa-solid fa-xmark"></i> Skip</button>
+          </form>
+          <form method="POST" action="{{ url_for('dashboard.snooze', log_id=log.id) }}">
+            <button class="btn btn-outline text-xs"><i class="fa-solid fa-clock"></i> Snooze</button>
+          </form>
+        </div>
+        {% elif log.status == 'taken' %}
+        <span class="badge badge-green"><i class="fa-solid fa-check"></i> Taken {{ log.taken_at.strftime('%I:%M %p') if log.taken_at }}</span>
+        {% elif log.status == 'missed' %}
+        <span class="badge badge-red"><i class="fa-solid fa-triangle-exclamation"></i> Missed</span>
+        {% elif log.status == 'skipped' %}
+        <span class="badge badge-gray"><i class="fa-solid fa-forward"></i> Skipped</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

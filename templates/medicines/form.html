@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if medicine else 'Add' }} Medicine · MedTracker{% endblock %}
+{% block content %}
+{% set fd = form_data %}
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold text-slate-800 mb-6">{{ 'Edit' if medicine else 'Add' }} Medicine</h1>
+
+  <form method="POST" class="card p-6 space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label class="block text-sm font-medium text-slate-700 mb-1">Family Member</label>
+        <select name="family_member_id" required class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+          {% for m in members %}
+          {% set selected_id = (fd.get('family_member_id')|int if fd else (medicine.family_member_id if medicine else none)) %}
+          <option value="{{ m.id }}" {{ 'selected' if selected_id == m.id }}>{{ m.name }} ({{ m.relationship_label }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Medicine Name</label>
+        <input type="text" name="name" required value="{{ fd.name if fd else (medicine.name if medicine else '') }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Dosage</label>
+        <input type="text" name="dosage" placeholder="e.g. 500mg" required value="{{ fd.dosage if fd else (medicine.dosage if medicine else '') }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Form</label>
+        <select name="form" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+          {% for choice in form_choices %}
+          <option value="{{ choice }}" {{ 'selected' if (fd.form if fd else (medicine.form if medicine else 'Tablet')) == choice }}>{{ choice }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Frequency</label>
+        <select id="frequency-select" name="frequency" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+          {% for choice in frequency_choices %}
+          <option value="{{ choice }}" {{ 'selected' if (fd.frequency if fd else (medicine.frequency if medicine else 'Once daily')) == choice }}>{{ choice }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="block text-sm font-medium text-slate-700 mb-1">Dose Times</label>
+        <div id="times-container" class="space-y-2">
+          {% set existing_times = fd.getlist('times[]') if fd else (medicine.times if medicine else ['08:00']) %}
+          {% for t in existing_times %}
+          <div class="flex items-center gap-2">
+            <input type="time" name="times[]" value="{{ t }}" class="rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          {% endfor %}
+        </div>
+        <button type="button" id="add-time-btn" class="btn btn-outline text-xs mt-2">
+          <i class="fa-solid fa-plus"></i> Add Time
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Start Date</label>
+        <input type="date" name="start_date" required value="{{ fd.start_date if fd else (medicine.start_date.isoformat() if medicine else '') }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">End Date <span class="text-slate-400 font-normal">(optional, ongoing if blank)</span></label>
+        <input type="date" name="end_date" value="{{ fd.end_date if fd else (medicine.end_date.isoformat() if medicine and medicine.end_date else '') }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Current Stock</label>
+        <input type="number" min="0" name="current_stock" required value="{{ fd.current_stock if fd else (medicine.current_stock if medicine else 30) }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Low-Stock Threshold</label>
+        <input type="number" min="0" name="low_stock_threshold" required value="{{ fd.low_stock_threshold if fd else (medicine.low_stock_threshold if medicine else 5) }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Prescribing Doctor <span class="text-slate-400 font-normal">(optional)</span></label>
+        <input type="text" name="prescribing_doctor" value="{{ fd.prescribing_doctor if fd else (medicine.prescribing_doctor or '' if medicine else '') }}"
+          class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="block text-sm font-medium text-slate-700 mb-1">Notes <span class="text-slate-400 font-normal">(optional)</span></label>
+        <textarea name="notes" rows="3" class="w-full rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">{{ fd.notes if fd else (medicine.notes or '' if medicine else '') }}</textarea>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-check"></i> {{ 'Save Changes' if medicine else 'Add Medicine' }}
+      </button>
+      <a href="{{ url_for('medicines.index') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('add-time-btn').addEventListener('click', function () {
+    const container = document.getElementById('times-container');
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-2';
+    row.innerHTML = `
+      <input type="time" name="times[]" value="08:00" class="rounded-lg border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-brand-400 outline-none">
+      <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark"></i></button>
+    `;
+    container.appendChild(row);
+  });
+</script>
+{% endblock %}

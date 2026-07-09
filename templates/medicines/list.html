@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Medicines · MedTracker{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Medicines</h1>
+  <a href="{{ url_for('medicines.new') }}" class="btn btn-primary">
+    <i class="fa-solid fa-plus"></i> Add Medicine
+  </a>
+</div>
+
+{% if not medicines %}
+<div class="card p-10 text-center text-slate-500">
+  <i class="fa-solid fa-pills text-3xl text-brand-200 mb-3"></i>
+  <p>No medicines added yet.</p>
+</div>
+{% else %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for med in medicines %}
+  <div class="card p-4 flex flex-col gap-3 {{ 'opacity-60' if not med.is_active }}">
+    <div class="flex items-start justify-between">
+      <div>
+        <p class="font-semibold text-slate-800">{{ med.name }}</p>
+        <p class="text-xs text-slate-500">{{ med.dosage }} &middot; {{ med.form }}</p>
+      </div>
+      {% if med.is_low_stock %}
+      <span class="badge badge-red"><i class="fa-solid fa-triangle-exclamation"></i> Low</span>
+      {% endif %}
+    </div>
+
+    <div class="text-xs text-slate-500 space-y-1">
+      <p><i class="fa-solid fa-user w-4 text-slate-400"></i> {{ med.family_member.name }}</p>
+      <p><i class="fa-solid fa-clock w-4 text-slate-400"></i> {{ med.frequency }}{% if med.times %} &middot; {{ med.times | join(', ') }}{% endif %}</p>
+      <p><i class="fa-solid fa-box w-4 text-slate-400"></i> {{ med.current_stock }} in stock</p>
+    </div>
+
+    <div class="flex items-center gap-2 mt-1">
+      <a href="{{ url_for('medicines.detail', medicine_id=med.id) }}" class="btn btn-outline text-xs flex-1 justify-center">
+        <i class="fa-solid fa-eye"></i> View
+      </a>
+      <a href="{{ url_for('medicines.edit', medicine_id=med.id) }}" class="btn btn-outline text-xs flex-1 justify-center">
+        <i class="fa-solid fa-pen"></i> Edit
+      </a>
+      <form method="POST" action="{{ url_for('medicines.delete', medicine_id=med.id) }}"
+        onsubmit="return confirm('Delete {{ med.name }}? This removes its dose and refill history.');">
+        <button class="btn btn-danger text-xs"><i class="fa-solid fa-trash"></i></button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

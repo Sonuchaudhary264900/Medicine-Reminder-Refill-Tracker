@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.name }} · MedTracker{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <a href="{{ url_for('medicines.index') }}" class="text-sm text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to Medicines</a>
+    <h1 class="text-2xl font-bold text-slate-800 mt-1">{{ medicine.name }}</h1>
+    <p class="text-sm text-slate-500">{{ medicine.dosage }} &middot; {{ medicine.form }} &middot; {{ medicine.family_member.name }}</p>
+  </div>
+  <a href="{{ url_for('medicines.edit', medicine_id=medicine.id) }}" class="btn btn-outline"><i class="fa-solid fa-pen"></i> Edit</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">Current Stock</p>
+    <p class="text-2xl font-bold {{ 'text-red-600' if medicine.is_low_stock else 'text-slate-800' }}">{{ medicine.current_stock }}</p>
+    {% if medicine.days_until_refill_needed is not none %}
+    <p class="text-xs text-slate-400 mt-1">~{{ medicine.days_until_refill_needed }} days until empty</p>
+    {% endif %}
+  </div>
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">30-Day Compliance</p>
+    <p class="text-2xl font-bold text-brand-700">{{ compliance }}%</p>
+  </div>
+  <div class="card p-4">
+    <p class="text-xs text-slate-500 mb-1">Schedule</p>
+    <p class="text-sm font-semibold text-slate-700">{{ medicine.frequency }}</p>
+    <p class="text-xs text-slate-400">{{ medicine.times | join(', ') if medicine.times else '—' }}</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card p-5">
+    <h2 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><i class="fa-solid fa-info-circle text-brand-500"></i> Details</h2>
+    <dl class="text-sm space-y-2">
+      <div class="flex justify-between"><dt class="text-slate-500">Start Date</dt><dd>{{ medicine.start_date.strftime('%b %d, %Y') }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">End Date</dt><dd>{{ medicine.end_date.strftime('%b %d, %Y') if medicine.end_date else 'Ongoing' }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Low-Stock Threshold</dt><dd>{{ medicine.low_stock_threshold }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Prescribing Doctor</dt><dd>{{ medicine.prescribing_doctor or '—' }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Status</dt><dd>{{ 'Active' if medicine.is_active else 'Inactive' }}</dd></div>
+    </dl>
+    {% if medicine.notes %}
+    <p class="text-xs text-slate-500 mt-3 border-t pt-3">{{ medicine.notes }}</p>
+    {% endif %}
+
+    <h3 class="font-semibold text-slate-800 mt-5 mb-2 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-brand-500"></i> Refill History</h3>
+    {% if refill_history %}
+    <div class="space-y-1 text-sm max-h-48 overflow-y-auto">
+      {% for r in refill_history %}
+      <div class="flex justify-between text-slate-600 border-b border-slate-50 py-1">
+        <span>{{ r.refill_date.strftime('%b %d, %Y') }}</span>
+        <span class="font-medium">+{{ r.quantity_added }} &rarr; {{ r.new_stock_level }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-xs text-slate-400">No refills logged yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-5">
+    <h2 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><i class="fa-solid fa-calendar-check text-brand-500"></i> Dose History (30 days)</h2>
+    {% if logs %}
+    <div class="space-y-1 max-h-[26rem] overflow-y-auto text-sm">
+      {% for log in logs %}
+      <div class="flex items-center justify-between py-1.5 border-b border-slate-50">
+        <span class="text-slate-600">{{ log.scheduled_date.strftime('%b %d') }} &middot; {{ log.scheduled_time }}</span>
+        {% if log.status == 'taken' %}<span class="badge badge-green">Taken</span>
+        {% elif log.status == 'missed' %}<span class="badge badge-red">Missed</span>
+        {% elif log.status == 'skipped' %}<span class="badge badge-gray">Skipped</span>
+        {% else %}<span class="badge badge-blue">Pending</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-xs text-slate-400">No dose history yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

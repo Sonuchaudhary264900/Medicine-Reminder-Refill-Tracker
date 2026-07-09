@@ -1,0 +1,76 @@
+.nav-link {
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #475569;
+  transition: background-color .15s, color .15s;
+}
+.nav-link:hover { background-color: #f0f7ff; color: #1064db; }
+.nav-link-active { background-color: #dbeeff; color: #0d4fb0; }
+
+.flash {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+}
+.flash-success { background: #effcf6; color: #0d7a52; border-color: #b8f1d8; }
+.flash-error { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.flash-warning { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.flash-info { background: #f0f7ff; color: #1064db; border-color: #b8ddff; }
+
+.card {
+  background: #fff;
+  border-radius: 1rem;
+  border: 1px solid #eef2f7;
+  box-shadow: 0 1px 3px rgba(16, 66, 142, 0.06);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform .1s, box-shadow .15s, background-color .15s;
+  cursor: pointer;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: #1e83f7; color: #fff; }
+.btn-primary:hover { background: #1064db; }
+.btn-success { background: #22c98e; color: #fff; }
+.btn-success:hover { background: #17a877; }
+.btn-outline { background: #fff; color: #334155; border: 1px solid #e2e8f0; }
+.btn-outline:hover { background: #f8fafc; }
+.btn-danger { background: #fef2f2; color: #b91c1c; }
+.btn-danger:hover { background: #fee2e2; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-green { background: #d7f7e9; color: #0d7a52; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
+.badge-blue { background: #dbeeff; color: #0d4fb0; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+
+.progress-track {
+  width: 100%;
+  height: 0.55rem;
+  background: #eef2f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill { height: 100%; border-radius: 999px; transition: width .3s; }
